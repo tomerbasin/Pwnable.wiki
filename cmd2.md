@@ -1,0 +1,3 @@
+Flag: FuN_w1th_5h3ll_v4riabl3s_haha
+
+The core concept is that we don't have any environment variables. But the bash command "command" allows us to us it to our advantage. It has a flag -p that allows to execute a command using the default PATH env variable and the current one. Since we don't have a current PATH env variable, that's good. But we also need to remember there is filter on flag, not a problem, like the previous one, '' allows us to escape. This is the command: ./cmd2 "command -p cat f\\lag"
