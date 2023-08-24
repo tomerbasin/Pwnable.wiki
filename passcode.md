@@ -1,0 +1,15 @@
+Flag: Sorry mom.. I got confused about scanf usage :(
+
+Concept: To beat this challenge, first one needs to read about the PLT (Procedure Linkage Table) and the GOT (Global Offset Table). In short, the plt is a sort of a table that binary has that contains addresses of functions that the binary uses, similar to the IAT in PE files. Every PLT entry is essentially a few ASM commands that call a the desired function. The GOT keeps a record of the addresses that serve as pointers to the addresses of the desired function. The PLT jumps to the address that the GOT address points to. Command to get PLT: objdump -M intel -d -j .plt ./file Command to get GOT: objdump -M intel -R ./file
+
+Now, the PLT itself is not writeable, so no changing of the jmps is possible, but the GOT is writable, thus - one can change the data that the GOT address points to and make the program run whatever code they wish.
+
+In this program, we have the variable "name" that is 100 characters long. When using all 100 bytes, we run over the area in the memory that the variable passcode1 will be written into (The last 4 bytes). Normally this should not change anything, because this area in the memory would be overwritten by the data in the variable passcode1, but in this program, the scanf that receives data for passcode1 neglects the & that is required in order to write to the variable. Instead what happens is that when the scanf is called, what is being written over is actually what the data in the address of passcode1 points to. So, let's say, for example that the data in passcode1 is 0x12345678, then the scanf will try to write the data it gets to the address 0x12345678 (the desired action is to write the data instead of the value 0x12345678 and not that address). Because of that, if the data in passcode1 were to be an address of, say - the GOT entry for the fflush function, we could write a different address to that pointer, and the address we write would run instead of fflush.
+
+To do that, we need to pad the buffer of name with 96 random letters, in this case - T's. The next 4 bytes would be the address of the fflush function in the GOT - 0x0804a004 and after that, we need overwrite the memory that 0x0804a004 points to, we do so using the scanf that writes to what passcode1 points to. It receives a %d, so if we want to put an address there, it needs to be converted from the hex to decimal. The only thing that remains is - what address should we jump to? Using gdb, we will disassemble the login() function and find the address of the command immediately after the IF statement that checks if we are correct with password1 and password2. That address is - 0x80485D7, converted to a decimal it would be - 134514135. This is what the command line looks like:
+
+python -c 'print "T"\*96+"\\x04\\xa0\\x04\\x08\\n134514135"' | ./passcode
+
+(Notice the \\n, this is done to differentiate between inputs, so what comes before the \\n is the first input, and after is the second input)
+
+This makes the program to bypass the IF, and go straight to the success when fflush is called.
