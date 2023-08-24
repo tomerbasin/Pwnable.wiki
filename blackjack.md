@@ -1,0 +1,3 @@
+Flag: YaY_I_AM_A_MILLIONARE_LOL
+
+Well... in the function "betting" (line 722), you are asked to place a bet. Then it checks if you have enough money, if not - it says you don't have enough and asks you to re-enter the sum. The thing is - there is no check again. It is not a loop, only a single check, so in the second time you can enter any number you want, and just play the game a few times until you get the flag.
