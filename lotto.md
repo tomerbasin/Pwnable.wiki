@@ -1,0 +1,3 @@
+Flag: sorry mom... I FORGOT to check duplicate numbers... :(
+
+The code checks numbers wrong, it compares every number to every number in the second buffer, so if we have 1 match between the two buffers, and our guess contains the same character 6 times, the match variable will be set to 6, and that is what we want. So just enter the same character 6 times and run until there is a match. (Must be between 1 and 45, so I went with the space character)
